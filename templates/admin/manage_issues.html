@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Issue Management | CampusFix{% endblock %}
+{% block breadcrumb %}Issue management{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+  <p class="eyebrow">Administration</p>
+  <h1 class="page-heading">Issue management</h1>
+  <p class="page-intro">Review and update every submitted campus issue.</p>
+</div>
+<div class="card content-card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <h2 class="card-title-campus">Complaints ({{ issues|length }})</h2>
+  </div>
+  <div class="p-3 border-bottom">
+    <form method="get" action="{% url 'manage_issues' %}" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label" for="issue-search">Search complaints</label>
+        <input class="form-control" id="issue-search" name="q" type="search" value="{{ search_query }}" placeholder="Ticket ID or student name">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="status-filter">Status</label>
+        <select class="form-select" id="status-filter" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-campus" type="submit">Search / Filter</button>
+        <a class="btn btn-outline-secondary" href="{% url 'manage_issues' %}">Clear</a>
+      </div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-campus">
+      <thead><tr><th>Ticket ID</th><th>Student Name</th><th>Issue Title</th><th>Category</th><th>Priority</th><th>Submission Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for issue in issues %}
+        <tr>
+          <td>{{ issue.ticket_id }}</td>
+          <td>{% with student_name=issue.created_by.student_profile.full_name|default:issue.created_by.get_full_name|default:issue.created_by.username %}{{ student_name }}{% endwith %}</td>
+          <td>{{ issue.title }}</td><td>{{ issue.category }}</td>
+          <td><span class="badge-soft {% if issue.priority == 'High' %}priority-high{% elif issue.priority == 'Medium' %}priority-medium{% else %}priority-low{% endif %}">{{ issue.priority }}</span></td>
+          <td>{{ issue.created_at|date:"M j, Y" }}</td>
+          <td><span class="badge-soft {% if issue.status == 'Pending' %}status-pending{% elif issue.status == 'In Progress' %}status-progress{% else %}status-resolved{% endif %}">{{ issue.status }}</span></td>
+          <td><a class="btn btn-sm btn-campus" href="{% url 'update_issue' issue.ticket_id %}">View / Update</a></td>
+        </tr>
+        {% empty %}<tr><td class="empty-state" colspan="8">No complaints match your search.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

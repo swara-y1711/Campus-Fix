@@ -1,0 +1,84 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}Student Registration | CampusFix{% endblock %}
+{% block auth_shell_class %}auth-shell-wide{% endblock %}
+{% block auth_content %}
+<header class="auth-heading">
+  <p class="auth-eyebrow">Join your campus community</p>
+  <h1>Create a student account</h1>
+  <p>Share a few details to get started with CampusFix.</p>
+</header>
+<form method="post" action="{% url 'register' %}" novalidate>
+  {% csrf_token %}
+  {{ form.username }}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+      {{ form.full_name }}
+      {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.department.id_for_label }}">{{ form.department.label }}</label>
+      {{ form.department }}
+      {% for error in form.department.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 d-none" id="otherDepartmentWrapper">
+      <label class="form-label" for="{{ form.other_department.id_for_label }}">{{ form.other_department.label }}</label>
+      {{ form.other_department }}
+      {% for error in form.other_department.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="{{ form.college_name.id_for_label }}">{{ form.college_name.label }}</label>
+      {{ form.college_name }}
+      {% for error in form.college_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      {{ form.email }}
+      {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+      {{ form.phone_number }}
+      {% for error in form.phone_number.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+      <div class="input-group">
+        {{ form.password1 }}
+        <button class="btn btn-outline-secondary auth-password-toggle" type="button" data-password-toggle data-target="{{ form.password1.id_for_label }}" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      {% if form.password1.help_text %}<div class="form-text">{{ form.password1.help_text }}</div>{% endif %}
+      {% for error in form.password1.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+      <div class="input-group">
+        {{ form.password2 }}
+        <button class="btn btn-outline-secondary auth-password-toggle" type="button" data-password-toggle data-target="{{ form.password2.id_for_label }}" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      {% for error in form.password2.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+  <button class="btn btn-campus w-100 mt-4" type="submit">Create account</button>
+</form>
+<p class="auth-switch-link">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const departmentSelect = document.getElementById('{{ form.department.id_for_label }}');
+  const otherDepartmentWrapper = document.getElementById('otherDepartmentWrapper');
+  const otherDepartmentInput = document.getElementById('{{ form.other_department.id_for_label }}');
+
+  function updateOtherDepartmentVisibility() {
+    const showOtherDepartment = departmentSelect.value === 'Other';
+    otherDepartmentWrapper.classList.toggle('d-none', !showOtherDepartment);
+    otherDepartmentInput.required = showOtherDepartment;
+  }
+
+  departmentSelect.addEventListener('change', updateOtherDepartmentVisibility);
+  updateOtherDepartmentVisibility();
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}{% if login_mode == 'admin' %}Admin Login{% else %}Student Login{% endif %} | CampusFix{% endblock %}
+{% block auth_content %}
+<header class="auth-heading">
+  <p class="auth-eyebrow">{% if login_mode == 'admin' %}Staff access{% else %}Welcome back{% endif %}</p>
+  <h1>{% if login_mode == 'admin' %}Admin Login{% else %}Student Login{% endif %}</h1>
+  <p>{% if login_mode == 'admin' %}{% if admin_demo_enabled %}Enter any username/email and password for local demonstration access.{% else %}Use your authorized staff email or username.{% endif %}{% else %}Sign in to report and track campus issues.{% endif %}</p>
+</header>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+    {{ form.username }}
+    {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+    <div class="input-group">
+      {{ form.password }}
+      <button class="btn btn-outline-secondary auth-password-toggle" type="button" data-password-toggle data-target="{{ form.password.id_for_label }}" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
+    {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <label class="form-check mb-0">
+      {{ form.remember_me }}
+      <span class="form-check-label">{{ form.remember_me.label }}</span>
+    </label>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-campus w-100" type="submit">Log in</button>
+</form>
+<p class="auth-switch-link"><a href="{% url 'login' %}">Choose a different login</a>{% if login_mode == 'student' %} &middot; <a href="{% url 'register' %}">Create a student account</a>{% endif %}</p>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CampusFix{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell {% block auth_shell_class %}{% endblock %}">
+      <a class="auth-brand" href="{% url 'login' %}">
+        <span class="auth-brand-mark"></span>
+        <span>CampusFix</span>
+      </a>
+      <section class="auth-card">
+        <div class="auth-card-body">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+          {% block auth_content %}{% endblock %}
+        </div>
+      </section>
+      <p class="auth-footer">Campus services, made better.</p>
+    </main>
+    <script>
+      document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const passwordInput = document.getElementById(button.dataset.target);
+          const showPassword = passwordInput.type === 'password';
+          passwordInput.type = showPassword ? 'text' : 'password';
+          button.textContent = showPassword ? 'Hide' : 'Show';
+          button.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+          button.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+        });
+      });
+    </script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

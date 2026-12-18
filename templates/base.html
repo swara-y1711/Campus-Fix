@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CampusFix{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <div class="campus-shell">
+      <aside class="campus-sidebar" id="campusSidebar">
+        <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">CF</span><span>CampusFix</span></a>
+        <nav class="sidebar-nav" aria-label="Primary navigation">
+          {% if user.is_authenticated or admin_demo_access %}
+            {% if user.is_staff or admin_demo_access %}
+              <p class="nav-section">Administration</p>
+              <a class="side-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+              <a class="side-link {% if request.resolver_match.url_name == 'manage_issues' or request.resolver_match.url_name == 'update_issue' %}active{% endif %}" href="{% url 'manage_issues' %}">Manage Issues</a>
+            {% else %}
+              <p class="nav-section">Workspace</p>
+              <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+              <a class="side-link {% if request.resolver_match.url_name == 'report_issue' %}active{% endif %}" href="{% url 'report_issue' %}">Report an issue</a>
+              <a class="side-link {% if request.resolver_match.url_name == 'my_issues' or request.resolver_match.url_name == 'issue_detail' %}active{% endif %}" href="{% url 'my_issues' %}">My issues</a>
+            {% endif %}
+          {% else %}
+            <a class="side-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}">Log in</a>
+            <a class="side-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}">Register</a>
+          {% endif %}
+        </nav>
+        {% if user.is_authenticated or admin_demo_access %}
+          <div class="sidebar-user">
+            <span class="avatar user-avatar sidebar-user-avatar" aria-hidden="true">{% if admin_demo_access and not user.is_authenticated %}DA{% elif user.first_name and user.last_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.first_name|default:user.username|slice:":2"|upper }}{% endif %}</span>
+            <div class="sidebar-user-details">
+              <strong>{% if admin_demo_access and not user.is_authenticated %}Demo Administrator{% else %}{{ user.get_full_name|default:user.first_name|default:user.username }}{% endif %}</strong>
+              <small>{% if user.is_staff or admin_demo_access %}Admin account{% else %}Student account{% endif %}</small>
+            </div>
+            <form method="post" action="{% url 'logout' %}" class="sidebar-logout-form">
+              {% csrf_token %}
+              <button class="sidebar-logout-button" type="submit" title="Logout" aria-label="Logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 17l5-5-5-5"></path>
+                  <path d="M15 12H3"></path>
+                  <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+                </svg>
+              </button>
+            </form>
+          </div>
+        {% endif %}
+      </aside>
+      <main class="campus-main">
+        <header class="topbar"><button class="sidebar-toggle" type="button" aria-label="Toggle navigation" onclick="document.getElementById('campusSidebar').classList.toggle('show')">☰</button><div class="breadcrumb-line"><span>Campus Services</span><span class="breadcrumb-separator">/</span><strong>{% block breadcrumb %}Dashboard{% endblock %}</strong></div>{% if user.is_authenticated and not admin_demo_access %}<span class="avatar avatar-sm user-avatar top-avatar">{{ user.username|first|upper }}</span>{% endif %}</header>
+        <div class="campus-content">{% if messages %}{% for message in messages %}<div class="alert alert-success alert-dismissible" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}{% endif %}{% block content %}{% endblock %}</div>
+      </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

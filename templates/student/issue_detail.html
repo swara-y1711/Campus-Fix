@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ issue.ticket_id }} | CampusFix{% endblock %}
+{% block breadcrumb %}Issue details{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+  <p class="eyebrow">Ticket {{ issue.ticket_id }}</p>
+  <h1 class="page-heading">{{ issue.title }}</h1>
+  <p class="page-intro">Submitted {{ issue.created_at|date:'M j, Y' }}</p>
+</div>
+<div class="card content-card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h2 class="card-title-campus">Issue details</h2>
+    <span class="badge-soft {% if issue.status == 'Pending' %}status-pending{% elif issue.status == 'In Progress' %}status-progress{% else %}status-resolved{% endif %}">{{ issue.status }}</span>
+  </div>
+  <div class="card-body p-4">
+    <dl class="row detail-list mb-0">
+      <dt class="col-md-3">Category</dt><dd class="col-md-9">{{ issue.category }}</dd>
+      <dt class="col-md-3">Campus location</dt><dd class="col-md-9">{{ issue.location }}</dd>
+      <dt class="col-md-3">Priority</dt><dd class="col-md-9">{{ issue.priority }}</dd>
+      <dt class="col-md-3">Description</dt><dd class="col-md-9">{{ issue.description|linebreaksbr }}</dd>
+      {% if issue.image %}
+        <dt class="col-md-3">Photo attachment</dt>
+        <dd class="col-md-9">
+          <div class="issue-image-container">
+            <a href="{{ issue.image.url }}"><img class="issue-image img-fluid rounded" src="{{ issue.image.url }}" alt="Photo attached to {{ issue.ticket_id }}"></a>
+          </div>
+        </dd>
+      {% else %}
+        <dt class="col-md-3">Photo attachment</dt>
+        <dd class="col-md-9 text-secondary">No image was uploaded for this issue.</dd>
+      {% endif %}
+      {% if issue.resolution_remarks %}
+        <dt class="col-md-3">Resolution remarks</dt><dd class="col-md-9">{{ issue.resolution_remarks|linebreaksbr }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+{% if issue.updates.exists %}
+  <div class="card content-card mt-4">
+    <div class="card-header"><h2 class="card-title-campus">Status history</h2></div>
+    <div class="list-group list-group-flush">
+      {% for update in issue.updates.all %}
+        <div class="list-group-item">
+          <strong>{{ update.previous_status }} → {{ update.new_status }}</strong>
+          <div class="text-secondary small">{{ update.created_at|date:'M j, Y g:i A' }}</div>
+          {% if update.resolution_remarks %}<p class="mb-0 mt-2">{{ update.resolution_remarks|linebreaksbr }}</p>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

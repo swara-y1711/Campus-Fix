@@ -1,0 +1,23 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}Administrator Registration | CampusFix{% endblock %}
+{% block auth_content %}
+<header class="auth-heading">
+  <p class="auth-eyebrow">Initial setup</p>
+  <h1>Create administrator account</h1>
+  <p>This page is available only while no active administrator account exists.</p>
+</header>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-campus w-100" type="submit">Create administrator</button>
+</form>
+<p class="auth-switch-link"><a href="{% url 'admin_login' %}">Back to Admin Login</a></p>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Update {{ issue.ticket_id }} | CampusFix{% endblock %}
+{% block breadcrumb %}Update issue{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <div class="dashboard-heading">
+    <p class="eyebrow">Ticket {{ issue.ticket_id }}</p>
+    <h1 class="page-heading">Update issue</h1>
+    <p class="page-intro">{{ issue.title }} reported by {{ issue.created_by.username }}.</p>
+  </div>
+  <div class="card content-card form-card">
+    <div class="card-body">
+      <dl class="row detail-list mb-4">
+        <dt class="col-md-3">Category</dt><dd class="col-md-9">{{ issue.category }}</dd>
+        <dt class="col-md-3">Campus location</dt><dd class="col-md-9">{{ issue.location }}</dd>
+        <dt class="col-md-3">Priority</dt><dd class="col-md-9">{{ issue.priority }}</dd>
+        <dt class="col-md-3">Description</dt><dd class="col-md-9">{{ issue.description|linebreaksbr }}</dd>
+        {% if issue.image %}
+          <dt class="col-md-3">Photo attachment</dt>
+          <dd class="col-md-9"><a href="{{ issue.image.url }}"><img class="img-fluid rounded" src="{{ issue.image.url }}" alt="Photo attached to {{ issue.ticket_id }}"></a></dd>
+        {% endif %}
+      </dl>
+      <h2 class="card-title-campus mb-3">Resolution update</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="d-flex justify-content-end gap-2">
+          <a class="btn btn-outline-secondary" href="{% url 'manage_issues' %}">Cancel</a>
+          <button class="btn btn-campus" type="submit">Save update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card content-card mt-4">
+    <div class="card-header d-flex align-items-center"><h2 class="card-title-campus">Complaint history</h2></div>
+    <div class="list-group list-group-flush">
+      {% for update in issue.updates.all %}
+        <div class="list-group-item">
+          <strong>{{ update.previous_status }} &rarr; {{ update.new_status }}</strong>
+          <div class="text-secondary small">{{ update.created_at|date:'M j, Y g:i A' }}{% if update.updated_by %} by {{ update.updated_by.username }}{% endif %}</div>
+          {% if update.resolution_remarks %}<p class="mb-0 mt-2">{{ update.resolution_remarks|linebreaksbr }}</p>{% endif %}
+        </div>
+      {% empty %}
+        <div class="empty-state">No status or remarks updates have been recorded yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

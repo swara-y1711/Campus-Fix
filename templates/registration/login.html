@@ -1,0 +1,28 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}Log in | CampusFix{% endblock %}
+{% block auth_content %}
+<header class="auth-heading">
+  <p class="auth-eyebrow">Welcome to CampusFix</p>
+  <h1>Choose how to sign in</h1>
+  <p>Select the account type you want to use.</p>
+</header>
+<div class="d-grid gap-3">
+  <a class="auth-choice-card" href="{% url 'student_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+    <span class="auth-choice-mark">S</span>
+    <span>
+      <strong>Student Login</strong>
+      <small>Sign in with your registered email or phone number.</small>
+    </span>
+    <span class="auth-choice-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+  <a class="auth-choice-card" href="{% url 'admin_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+    <span class="auth-choice-mark">A</span>
+    <span>
+      <strong>Admin Login</strong>
+      <small>Sign in with your staff email address or username.</small>
+    </span>
+    <span class="auth-choice-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</div>
+<p class="auth-switch-link">New to CampusFix? <a href="{% url 'register' %}">Create a student account</a></p>
+{% endblock %}

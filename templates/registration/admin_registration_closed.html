@@ -1,0 +1,10 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}Administrator Registration Closed | CampusFix{% endblock %}
+{% block auth_content %}
+<header class="auth-heading">
+  <p class="auth-eyebrow">Initial setup complete</p>
+  <h1>Administrator registration is closed</h1>
+  <p>An active administrator account already exists. Use the authorized Admin Login page to continue.</p>
+</header>
+<a class="btn btn-campus w-100" href="{% url 'admin_login' %}">Go to Admin Login</a>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | CampusFix{% endblock %}
+{% block breadcrumb %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+  <p class="eyebrow">Campus services</p>
+  <h1 class="page-heading">Issue overview</h1>
+  <p class="page-intro">Monitor incoming reports and keep resolution work moving.</p>
+</div>
+<div class="row g-3 g-xl-4 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body"><span class="stat-icon icon-submissions"></span><div class="stat-label">Total Issues</div><div class="stat-value">{{ total_issues }}</div><div class="stat-note">All submissions</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body"><span class="stat-icon icon-pending"></span><div class="stat-label">Pending Issues</div><div class="stat-value">{{ pending_issues }}</div><div class="stat-note">Awaiting review</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body"><span class="stat-icon icon-progress"></span><div class="stat-label">In Progress Issues</div><div class="stat-value">{{ progress_issues }}</div><div class="stat-note">Being worked on</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body"><span class="stat-icon icon-resolved"></span><div class="stat-label">Resolved Issues</div><div class="stat-value">{{ resolved_issues }}</div><div class="stat-note">Work completed</div></div></div></div>
+</div>
+<div class="card content-card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <h2 class="card-title-campus">Recent Complaints</h2>
+    <a class="ticket-link" href="{% url 'manage_issues' %}">View all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-campus">
+      <thead><tr><th>Ticket ID</th><th>Student Name</th><th>Issue Title</th><th>Category</th><th>Priority</th><th>Submission Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for issue in recent_issues %}
+        <tr>
+          <td><a class="ticket-link" href="{% url 'update_issue' issue.ticket_id %}">{{ issue.ticket_id }}</a></td>
+          <td>{% with student_name=issue.created_by.student_profile.full_name|default:issue.created_by.get_full_name|default:issue.created_by.username %}{{ student_name }}{% endwith %}</td>
+          <td>{{ issue.title }}</td><td>{{ issue.category }}</td>
+          <td><span class="badge-soft {% if issue.priority == 'High' %}priority-high{% elif issue.priority == 'Medium' %}priority-medium{% else %}priority-low{% endif %}">{{ issue.priority }}</span></td>
+          <td>{{ issue.created_at|date:"M j, Y" }}</td>
+          <td><span class="badge-soft {% if issue.status == 'Pending' %}status-pending{% elif issue.status == 'In Progress' %}status-progress{% else %}status-resolved{% endif %}">{{ issue.status }}</span></td>
+          <td><a class="btn btn-sm btn-campus" href="{% url 'update_issue' issue.ticket_id %}">View</a></td>
+        </tr>
+        {% empty %}<tr><td class="empty-state" colspan="8">No complaints submitted yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

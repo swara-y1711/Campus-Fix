@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Report an Issue | CampusFix{% endblock %}
+{% block breadcrumb %}Report an issue{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <div class="dashboard-heading">
+    <p class="eyebrow">Campus services</p>
+    <h1 class="page-heading">Report an issue</h1>
+    <p class="page-intro">Tell us what needs attention and our team will take it from here.</p>
+  </div>
+  <div class="card content-card form-card">
+    <div class="card-header d-flex align-items-center"><h2 class="card-title-campus">Issue information</h2></div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label" for="{{ form.title.id_for_label }}">Issue title *</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ form.description.id_for_label }}">Description *</label>
+            {{ form.description }}
+            <div class="form-text">Include relevant details so the right team can respond.</div>
+            {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="{{ form.location.id_for_label }}">Campus location *</label>
+            {{ form.location }}
+            {% for error in form.location.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="{{ form.priority.id_for_label }}">Priority</label>
+            {{ form.priority }}
+            {% for error in form.priority.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ form.image.id_for_label }}">Photo attachment <span class="fw-normal">(optional)</span></label>
+            <div class="upload-zone" id="imageUploadZone">
+              <div><strong>Click to upload</strong><span class="form-text">PNG, JPG up to 10 MB</span></div>
+              {{ form.image }}
+            </div>
+            <div class="image-preview-container mt-3 d-none" id="imagePreviewContainer">
+              <div class="image-preview-card">
+                <img class="image-preview-image" id="imagePreview" alt="">
+                <button class="image-preview-remove" id="removeImageButton" type="button" aria-label="Remove selected image">&times;</button>
+              </div>
+              <p class="image-preview-filename mb-0 mt-2" id="imagePreviewFilename"></p>
+            </div>
+            <div class="alert alert-warning mt-3 d-none" id="imageUploadWarning" role="alert" aria-live="polite"></div>
+            {% for error in form.image.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Cancel</a>
+          <button class="btn btn-campus" type="submit">Submit report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const imageInput = document.getElementById('{{ form.image.id_for_label }}');
+  const uploadZone = document.getElementById('imageUploadZone');
+  const previewContainer = document.getElementById('imagePreviewContainer');
+  const previewImage = document.getElementById('imagePreview');
+  const previewFilename = document.getElementById('imagePreviewFilename');
+  const removeImageButton = document.getElementById('removeImageButton');
+  const uploadWarning = document.getElementById('imageUploadWarning');
+  const imageFormats = { jpg: 'JPEG', jpeg: 'JPEG', png: 'PNG' };
+  const maxImageSize = 10 * 1024 * 1024;
+  const unsupportedFormatMessage = 'Unsupported file format. Please upload a JPG, JPEG or PNG image.';
+  const oversizedImageMessage = 'File size exceeds 10 MB. Please choose a smaller image.';
+  let previewUrl = null;
+
+  function clearPreview() {
+    previewImage.onload = null;
+    previewImage.onerror = null;
+    previewImage.removeAttribute('src');
+    previewFilename.textContent = '';
+    previewContainer.classList.add('d-none');
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+  }
+
+  function rejectImage(message) {
+    imageInput.value = '';
+    clearPreview();
+    uploadZone.classList.remove('d-none');
+    uploadWarning.textContent = message;
+    uploadWarning.classList.remove('d-none');
+  }
+
+  imageInput.addEventListener('change', function () {
+    uploadWarning.classList.add('d-none');
+    clearPreview();
+    uploadZone.classList.remove('d-none');
+
+    const file = imageInput.files[0];
+    if (!file) {
+      return;
+    }
+
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(imageFormats, extension)) {
+      rejectImage(unsupportedFormatMessage);
+      return;
+    }
+
+    if (file.size > maxImageSize) {
+      rejectImage(oversizedImageMessage);
+      return;
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    previewImage.onload = function () {
+      if (imageInput.files[0] !== file) {
+        return;
+      }
+      previewImage.alt = 'Preview of ' + file.name;
+      previewFilename.textContent = file.name;
+      uploadZone.classList.add('d-none');
+      previewContainer.classList.remove('d-none');
+    };
+    previewImage.onerror = function () {
+      rejectImage(unsupportedFormatMessage);
+    };
+    previewImage.src = previewUrl;
+  });
+
+  removeImageButton.addEventListener('click', function () {
+    imageInput.value = '';
+    clearPreview();
+    uploadZone.classList.remove('d-none');
+    uploadWarning.classList.add('d-none');
+  });
+</script>
+{% endblock %}
