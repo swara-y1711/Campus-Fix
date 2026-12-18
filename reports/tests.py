@@ -396,6 +396,38 @@ class CampusFixFlowTests(TestCase):
 class StudentAuthenticationTests(TestCase):
     password = 'Secure-Campus-2026!'
 
+    def test_root_url_shows_login_choice(self):
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'registration/login.html')
+        self.assertContains(response, 'Student Login')
+        self.assertContains(response, 'Admin Login')
+
+    def test_authenticated_root_redirects_to_role_dashboard(self):
+        student = User.objects.create_user(username='root-student', password=self.password)
+        self.client.force_login(student)
+
+        self.assertRedirects(self.client.get('/'), reverse('dashboard'))
+
+        admin = User.objects.create_user(
+            username='root-admin',
+            password=self.password,
+            is_staff=True,
+        )
+        self.client.force_login(admin)
+
+        response = self.client.get('/')
+        self.assertRedirects(
+            response,
+            reverse('dashboard'),
+            fetch_redirect_response=False,
+        )
+        self.assertRedirects(
+            self.client.get(response.url),
+            reverse('admin_dashboard'),
+        )
+
     def registration_payload(self, **overrides):
         payload = {
             'full_name': 'Morgan Student',
