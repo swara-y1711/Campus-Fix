@@ -146,7 +146,7 @@ The local database may contain user-submitted information. It is ignored by Git 
 - The optional `CAMPUSFIX_ADMIN_SETUP_KEY` environment variable can protect the initial administrator registration.
 - `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and `DATABASE_URL` can be configured through environment variables. A local-only fallback secret is used while debugging; production startup requires `SECRET_KEY`.
 - `DEBUG` defaults to `True` for local development and is forced off when Render's `RENDER_EXTERNAL_HOSTNAME` is present. That hostname is also added to allowed hosts and trusted HTTPS origins.
-- The debug-only administrator demonstration login is unavailable when `DEBUG` is off; use an authorized staff account in production.
+- A demo administrator can be configured with `CAMPUSFIX_DEMO_ADMIN_USERNAME` and `CAMPUSFIX_DEMO_ADMIN_PASSWORD`. After those credentials are verified, CampusFix creates or uses a dedicated non-superuser staff account with an unusable database password; the environment credentials remain the only demo-login credential source. Do not reuse these demo credentials for other accounts.
 - Production static files are collected into `staticfiles/` and served through WhiteNoise. Uploaded complaint images currently use Django's local `media/` storage; configure durable object storage or a persistent volume before relying on uploads in production.
 
 ## Future Enhancements

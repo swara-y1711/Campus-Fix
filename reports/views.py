@@ -1,3 +1,4 @@
+import hmac
 from functools import wraps
 
 from django.conf import settings
@@ -22,21 +23,53 @@ from .forms import (
 from .models import Issue, IssueUpdate, StudentProfile
 
 
-DEMO_ADMIN_SESSION_KEY = 'campusfix_demo_admin'
-
-
 def is_staff_user(user):
     return user.is_active and user.is_staff
 
 
-def has_demo_admin_access(request):
-    return settings.DEBUG and request.session.get(DEMO_ADMIN_SESSION_KEY) is True
+def demo_admin_username_matches(username):
+    configured_username = settings.DEMO_ADMIN_USERNAME
+    return bool(configured_username) and hmac.compare_digest(
+        username.strip().casefold().encode('utf-8'),
+        configured_username.casefold().encode('utf-8'),
+    )
+
+
+def demo_admin_credentials_match(username, password):
+    configured_password = settings.DEMO_ADMIN_PASSWORD
+    return (
+        demo_admin_username_matches(username)
+        and bool(configured_password)
+        and hmac.compare_digest(
+            password.encode('utf-8'),
+            configured_password.encode('utf-8'),
+        )
+    )
+
+
+def get_demo_admin_user():
+    username = settings.DEMO_ADMIN_USERNAME
+    with transaction.atomic():
+        user, _created = User.objects.get_or_create(
+            username=username,
+            defaults={
+                'is_active': True,
+                'is_staff': True,
+                'is_superuser': False,
+            },
+        )
+        if not user.is_active or not user.is_staff or user.is_superuser:
+            return None
+        if user.has_usable_password():
+            user.set_unusable_password()
+            user.save(update_fields=['password'])
+    return user
 
 
 def admin_access_required(view_func):
     @wraps(view_func)
     def wrapped_view(request, *args, **kwargs):
-        if is_staff_user(request.user) or has_demo_admin_access(request):
+        if is_staff_user(request.user):
             return view_func(request, *args, **kwargs)
         return redirect_to_login(request.get_full_path(), reverse('login'))
 
@@ -75,7 +108,6 @@ class CampusFixLoginView(LoginView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['login_mode'] = self.login_mode
-        context['admin_demo_enabled'] = self.login_mode == 'admin' and settings.DEBUG
         return context
 
 
@@ -85,25 +117,29 @@ class CampusFixAdminLoginView(CampusFixLoginView):
     admin_only = True
 
     def post(self, request, *args, **kwargs):
-        if not settings.DEBUG:
-            return super().post(request, *args, **kwargs)
-
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
-        if username and password:
-            request.session.cycle_key()
-            request.session[DEMO_ADMIN_SESSION_KEY] = True
+        if demo_admin_credentials_match(username, password):
+            user = get_demo_admin_user()
+            if user is None:
+                form = self.get_form()
+                form.add_error(
+                    None,
+                    'The configured demo admin account conflicts with an existing account.',
+                )
+                return self.render_to_response(self.get_context_data(form=form))
+
+            login(
+                request,
+                user,
+                backend='django.contrib.auth.backends.ModelBackend',
+            )
             request.session.set_expiry(
                 None if request.POST.get('remember_me') else 0
             )
             return redirect('admin_dashboard')
 
-        form = self.get_form()
-        if not username:
-            form.add_error('username', 'Enter a username or email address.')
-        if not password:
-            form.add_error('password', 'Enter a password.')
-        return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
 
     def get_default_redirect_url(self):
         return reverse('admin_dashboard')
@@ -193,7 +229,6 @@ def admin_dashboard(request):
             Issue.objects.select_related('created_by', 'created_by__student_profile')
             .order_by('-created_at')[:10]
         ),
-        'admin_demo_access': has_demo_admin_access(request),
     }
     return render(request, 'admin/dashboard.html', context)
 
@@ -263,7 +298,6 @@ def manage_issues(request):
         'search_query': search_query,
         'status_filter': status_filter,
         'status_choices': Issue.STATUS_CHOICES,
-        'admin_demo_access': has_demo_admin_access(request),
     })
 
 
@@ -295,5 +329,4 @@ def update_issue(request, ticket_id):
     return render(request, 'admin/update_issue.html', {
         'form': form,
         'issue': issue,
-        'admin_demo_access': has_demo_admin_access(request),
     })

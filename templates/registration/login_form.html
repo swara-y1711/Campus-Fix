@@ -4,7 +4,7 @@
 <header class="auth-heading">
   <p class="auth-eyebrow">{% if login_mode == 'admin' %}Staff access{% else %}Welcome back{% endif %}</p>
   <h1>{% if login_mode == 'admin' %}Admin Login{% else %}Student Login{% endif %}</h1>
-  <p>{% if login_mode == 'admin' %}{% if admin_demo_enabled %}Enter any username/email and password for local demonstration access.{% else %}Use your authorized staff email or username.{% endif %}{% else %}Sign in to report and track campus issues.{% endif %}</p>
+  <p>{% if login_mode == 'admin' %}Use your authorized staff credentials or configured demo admin credentials.{% else %}Sign in to report and track campus issues.{% endif %}</p>
 </header>
 <form method="post" novalidate>
   {% csrf_token %}

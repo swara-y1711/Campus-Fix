@@ -163,6 +163,13 @@ AUTHENTICATION_BACKENDS = [
 # variable so the initial administrator registration also requires the key.
 ADMIN_SETUP_KEY = os.environ.get('CAMPUSFIX_ADMIN_SETUP_KEY', '')
 
+DEMO_ADMIN_USERNAME = os.environ.get('CAMPUSFIX_DEMO_ADMIN_USERNAME', '').strip()
+DEMO_ADMIN_PASSWORD = os.environ.get('CAMPUSFIX_DEMO_ADMIN_PASSWORD', '')
+if bool(DEMO_ADMIN_USERNAME) != bool(DEMO_ADMIN_PASSWORD):
+    raise ImproperlyConfigured(
+        'Set both CAMPUSFIX_DEMO_ADMIN_USERNAME and CAMPUSFIX_DEMO_ADMIN_PASSWORD.'
+    )
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

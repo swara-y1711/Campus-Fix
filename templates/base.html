@@ -14,8 +14,8 @@
       <aside class="campus-sidebar" id="campusSidebar">
         <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">CF</span><span>CampusFix</span></a>
         <nav class="sidebar-nav" aria-label="Primary navigation">
-          {% if user.is_authenticated or admin_demo_access %}
-            {% if user.is_staff or admin_demo_access %}
+          {% if user.is_authenticated %}
+            {% if user.is_staff %}
               <p class="nav-section">Administration</p>
               <a class="side-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
               <a class="side-link {% if request.resolver_match.url_name == 'manage_issues' or request.resolver_match.url_name == 'update_issue' %}active{% endif %}" href="{% url 'manage_issues' %}">Manage Issues</a>
@@ -30,12 +30,12 @@
             <a class="side-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}">Register</a>
           {% endif %}
         </nav>
-        {% if user.is_authenticated or admin_demo_access %}
+        {% if user.is_authenticated %}
           <div class="sidebar-user">
-            <span class="avatar user-avatar sidebar-user-avatar" aria-hidden="true">{% if admin_demo_access and not user.is_authenticated %}DA{% elif user.first_name and user.last_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.first_name|default:user.username|slice:":2"|upper }}{% endif %}</span>
+            <span class="avatar user-avatar sidebar-user-avatar" aria-hidden="true">{% if user.first_name and user.last_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.first_name|default:user.username|slice:":2"|upper }}{% endif %}</span>
             <div class="sidebar-user-details">
-              <strong>{% if admin_demo_access and not user.is_authenticated %}Demo Administrator{% else %}{{ user.get_full_name|default:user.first_name|default:user.username }}{% endif %}</strong>
-              <small>{% if user.is_staff or admin_demo_access %}Admin account{% else %}Student account{% endif %}</small>
+              <strong>{{ user.get_full_name|default:user.first_name|default:user.username }}</strong>
+              <small>{% if user.is_staff %}Admin account{% else %}Student account{% endif %}</small>
             </div>
             <form method="post" action="{% url 'logout' %}" class="sidebar-logout-form">
               {% csrf_token %}
@@ -51,7 +51,7 @@
         {% endif %}
       </aside>
       <main class="campus-main">
-        <header class="topbar"><button class="sidebar-toggle" type="button" aria-label="Toggle navigation" onclick="document.getElementById('campusSidebar').classList.toggle('show')">☰</button><div class="breadcrumb-line"><span>Campus Services</span><span class="breadcrumb-separator">/</span><strong>{% block breadcrumb %}Dashboard{% endblock %}</strong></div>{% if user.is_authenticated and not admin_demo_access %}<span class="avatar avatar-sm user-avatar top-avatar">{{ user.username|first|upper }}</span>{% endif %}</header>
+        <header class="topbar"><button class="sidebar-toggle" type="button" aria-label="Toggle navigation" onclick="document.getElementById('campusSidebar').classList.toggle('show')">☰</button><div class="breadcrumb-line"><span>Campus Services</span><span class="breadcrumb-separator">/</span><strong>{% block breadcrumb %}Dashboard{% endblock %}</strong></div>{% if user.is_authenticated %}<span class="avatar avatar-sm user-avatar top-avatar">{{ user.username|first|upper }}</span>{% endif %}</header>
         <div class="campus-content">{% if messages %}{% for message in messages %}<div class="alert alert-success alert-dismissible" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}{% endif %}{% block content %}{% endblock %}</div>
       </main>
     </div>

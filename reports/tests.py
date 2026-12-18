@@ -632,8 +632,12 @@ class StudentAuthenticationTests(TestCase):
                 })
                 self.assertRedirects(response, reverse('dashboard'))
 
-    @override_settings(DEBUG=True)
-    def test_admin_demo_login_accepts_any_non_empty_credentials(self):
+    @override_settings(
+        DEBUG=False,
+        DEMO_ADMIN_USERNAME='demo-admin@example.com',
+        DEMO_ADMIN_PASSWORD='Demo-Only-Strong-Password-2026!',
+    )
+    def test_admin_demo_login_provisions_non_superuser_and_manages_issues(self):
         student = User.objects.create_user(username='demo-student', password=self.password)
         issue = Issue.objects.create(
             title='Demo issue',
@@ -643,14 +647,20 @@ class StudentAuthenticationTests(TestCase):
             created_by=student,
         )
         response = self.client.post(reverse('admin_login'), {
-            'username': 'not-a-real-account@example.com',
-            'password': 'not-the-password',
+            'username': 'DEMO-ADMIN@example.com',
+            'password': 'Demo-Only-Strong-Password-2026!',
         })
 
         self.assertRedirects(response, reverse('admin_dashboard'))
-        self.assertTrue(self.client.session.get('campusfix_demo_admin'))
-        self.assertNotIn('_auth_user_id', self.client.session)
-        self.assertFalse(User.objects.filter(username='not-a-real-account@example.com').exists())
+        demo_admin = User.objects.get(username='demo-admin@example.com')
+        self.assertTrue(demo_admin.is_active)
+        self.assertTrue(demo_admin.is_staff)
+        self.assertFalse(demo_admin.is_superuser)
+        self.assertFalse(demo_admin.has_usable_password())
+        self.assertEqual(
+            self.client.session.get('_auth_user_id'),
+            str(demo_admin.pk),
+        )
 
         dashboard = self.client.get(reverse('admin_dashboard'))
         self.assertEqual(dashboard.status_code, 200)
@@ -664,31 +674,52 @@ class StudentAuthenticationTests(TestCase):
         self.assertRedirects(update_response, reverse('manage_issues'))
         issue.refresh_from_db()
         self.assertEqual(issue.status, 'Resolved')
-        self.assertIsNone(issue.updates.get().updated_by)
+        self.assertEqual(issue.updates.get().updated_by, demo_admin)
+
+    @override_settings(
+        DEMO_ADMIN_USERNAME='demo-admin',
+        DEMO_ADMIN_PASSWORD='Demo-Only-Strong-Password-2026!',
+    )
+    def test_admin_demo_login_rejects_wrong_environment_password(self):
+        response = self.client.post(reverse('admin_login'), {
+            'username': 'demo-admin',
+            'password': 'incorrect-password',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'The email/username or password is incorrect.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertFalse(User.objects.filter(username='demo-admin').exists())
+
+    @override_settings(
+        DEBUG=True,
+        DEMO_ADMIN_USERNAME='demo-admin',
+        DEMO_ADMIN_PASSWORD='Demo-Only-Strong-Password-2026!',
+    )
+    def test_demo_admin_does_not_promote_an_existing_student(self):
+        student = User.objects.create_user(username='demo-admin', password=self.password)
+        response = self.client.post(reverse('admin_login'), {
+            'username': 'demo-admin',
+            'password': 'Demo-Only-Strong-Password-2026!',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'The configured demo admin account conflicts')
+        self.assertNotIn('_auth_user_id', self.client.session)
+        student.refresh_from_db()
+        self.assertFalse(student.is_staff)
 
     @override_settings(DEBUG=True)
-    def test_admin_demo_login_requires_non_empty_fields_without_authentication_errors(self):
+    def test_unconfigured_demo_credentials_and_legacy_session_flag_do_not_grant_access(self):
         response = self.client.post(reverse('admin_login'), {
-            'username': '',
-            'password': '',
+            'username': 'any-user',
+            'password': 'any-password',
         })
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Enter a username or email address.')
-        self.assertContains(response, 'Enter a password.')
-        self.assertNotContains(response, 'email/username or password is incorrect')
-        self.assertNotIn('campusfix_demo_admin', self.client.session)
+        self.assertContains(response, 'The email/username or password is incorrect.')
+        self.assertNotIn('_auth_user_id', self.client.session)
 
-    @override_settings(DEBUG=False)
-    def test_admin_demo_bypass_is_disabled_outside_debug(self):
-        response = self.client.post(reverse('admin_login'), {
-            'username': 'not-a-real-account',
-            'password': 'not-the-password',
-        })
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'email/username or password is incorrect')
-        self.assertNotIn('campusfix_demo_admin', self.client.session)
         session = self.client.session
         session['campusfix_demo_admin'] = True
         session.save()
