@@ -144,14 +144,16 @@ The local database may contain user-submitted information. It is ignored by Git 
 - Student pages require authentication, and student issue queries are scoped to the signed-in user.
 - Administrator management views require an active staff account. Django's authentication, session, CSRF, and password-validation facilities are configured.
 - The optional `CAMPUSFIX_ADMIN_SETUP_KEY` environment variable can protect the initial administrator registration.
-- **This checkout is configured for local development, not production:** `DEBUG` is enabled, `ALLOWED_HOSTS` is empty, and `SECRET_KEY` is defined directly in `campusfix/settings.py` rather than read from the environment. Do not deploy with these settings; use a private environment-provided secret, disable debug mode, and configure allowed hosts and other Django deployment settings.
-- A debug-only administrator demonstration login is present when `DEBUG` is enabled. Do not expose that development behavior to an untrusted or production environment.
+- `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and `DATABASE_URL` can be configured through environment variables. A local-only fallback secret is used while debugging; production startup requires `SECRET_KEY`.
+- `DEBUG` defaults to `True` for local development and is forced off when Render's `RENDER_EXTERNAL_HOSTNAME` is present. That hostname is also added to allowed hosts and trusted HTTPS origins.
+- The debug-only administrator demonstration login is unavailable when `DEBUG` is off; use an authorized staff account in production.
+- Production static files are collected into `staticfiles/` and served through WhiteNoise. Uploaded complaint images currently use Django's local `media/` storage; configure durable object storage or a persistent volume before relying on uploads in production.
 
 ## Future Enhancements
 
 - Add email notifications for complaint submission and status changes.
 - Add advanced analytics and reporting for issue trends.
-- Improve production deployment configuration, including secure environment-based settings and a production-ready database and static/media file setup.
+- Configure durable production storage for uploaded complaint images and continue improving deployment operations and analytics.
 
 ## Author
 
